@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { DecimalInput, FormField, MoneyInput, PercentageInput } from "@/components/Field";
 import { ExchangeRateSection } from "@/components/ExchangeRateSection";
+import { SaveQuotationPanel } from "@/components/SaveQuotationPanel";
 import { calculateImportPrice } from "@/domain/calculate-price";
 import type { CalculationMode, CalculatorDecimalInput, CalculatorPricingInput } from "@/domain/calculator-types";
 import { SUPPORTED_BASE_CURRENCIES, type SupportedCurrency } from "@/domain/currencies";
 import type { ExchangeRateMode } from "@/domain/exchange-rate-types";
+import { useDarkMode } from "@/hooks/use-dark-mode";
 import { useExchangeRate } from "@/hooks/use-exchange-rate";
 import { Decimal } from "@/lib/decimal/decimal-config";
 import { formatDecimal } from "@/lib/decimal/format-decimal";
@@ -92,13 +94,7 @@ const emptyState: CalculatorFormState = {
 export function CalculatorPage() {
   const [form, setForm] = useState<CalculatorFormState>(() => loadFormState());
   const [manuallyOverridden, setManuallyOverridden] = useState(false);
-  const [darkMode, setDarkMode] = useState(() => {
-    const stored = localStorage.getItem("import-price-calculator-dark");
-    if (stored !== null) {
-      return stored === "true";
-    }
-    return typeof window.matchMedia === "function" && window.matchMedia("(prefers-color-scheme: dark)").matches;
-  });
+  const { darkMode, toggle: toggleDarkMode } = useDarkMode();
   const [copyStatus, setCopyStatus] = useState("");
   const [showAdditionalCosts, setShowAdditionalCosts] = useState(() => hasAdditionalCosts(loadFormState()));
   const [showBreakdown, setShowBreakdown] = useState(false);
@@ -109,11 +105,6 @@ export function CalculatorPage() {
   const mobileResultScrollY = useRef(0);
 
   const rate = useExchangeRate({ currency: form.currency, enabled: form.exchangeRateMode === "automatic" });
-
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", darkMode);
-    localStorage.setItem("import-price-calculator-dark", darkMode ? "true" : "false");
-  }, [darkMode]);
 
   useEffect(() => {
     localStorage.setItem(storageKey, JSON.stringify(form));
@@ -282,30 +273,35 @@ export function CalculatorPage() {
     setShowAdditionalCosts(false);
   }
 
+  const saveContext = parsed.success
+    ? {
+        productName: form.productName,
+        currency: form.currency,
+        productPrice: parsed.input.productPrice,
+        exchangeRate: parsed.input.exchangeRate,
+        weightKg: parsed.input.weightKg,
+        shippingPerKg: parsed.input.shippingPerKg,
+        domesticShipping: parsed.input.domesticShipping,
+        serviceFee: parsed.input.serviceFee,
+        customsFee: parsed.input.customsFee,
+        packagingFee: parsed.input.packagingFee,
+        otherFee: parsed.input.otherFee,
+        pricing: parsed.pricing,
+      }
+    : null;
+
   return (
-    <main className="app-shell">
-      <div className="app-container">
-        <header className="app-header">
-          <div className="brand-lockup">
-            <div className="brand-icon" aria-hidden="true">
-              <span>IP</span>
-            </div>
-            <div>
-              <h1>Import Price Calculator</h1>
-              <p>Tính tiền vốn, giá bán và lợi nhuận hàng nhập</p>
-            </div>
-          </div>
-          <div className="header-actions">
-            <button className="ghost-button destructive-button" type="button" onClick={resetForm}>
-              <span aria-hidden="true">↺</span>
-              Đặt lại
-            </button>
-            <button className="icon-text-button" type="button" onClick={() => setDarkMode((current) => !current)}>
-              <span aria-hidden="true">{darkMode ? "☼" : "◐"}</span>
-              {darkMode ? "Sáng" : "Tối"}
-            </button>
-          </div>
-        </header>
+    <div className="calculator-page">
+      <div className="calculator-page-actions">
+        <button className="ghost-button destructive-button" type="button" onClick={resetForm}>
+          <span aria-hidden="true">↺</span>
+          Đặt lại
+        </button>
+        <button className="icon-text-button" type="button" onClick={toggleDarkMode}>
+          <span aria-hidden="true">{darkMode ? "☼" : "◐"}</span>
+          {darkMode ? "Sáng" : "Tối"}
+        </button>
+      </div>
 
         <div className="calculator-layout">
           <section className="form-column" aria-label="Thông tin tính giá">
@@ -437,11 +433,11 @@ export function CalculatorPage() {
                 onCopySummary={() => void copyText(summaryText(form, result), "Đã sao chép kết quả", setCopyStatus)}
                 onCopyBreakdown={() => void copyText(breakdown, "Đã sao chép chi tiết", setCopyStatus)}
               />
+              <SaveQuotationPanel context={saveContext} disabled={result === null} />
               <CalculationBreakdown text={breakdown} expanded={showBreakdown} onToggle={() => setShowBreakdown((current) => !current)} />
             </aside>
           )}
         </div>
-      </div>
       <MobileResultBar result={result} onExpand={openMobileResult} />
       <MobileResultDialog
         result={result}
@@ -457,7 +453,7 @@ export function CalculatorPage() {
       <div className="sr-only" aria-live="polite">
         {copyStatus}
       </div>
-    </main>
+    </div>
   );
 }
 

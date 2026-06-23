@@ -2,6 +2,15 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { CalculatorPage } from "@/features/calculator/CalculatorPage";
+import { QuotationsProvider } from "@/hooks/quotations-context";
+
+function renderPage() {
+  return render(
+    <QuotationsProvider>
+      <CalculatorPage />
+    </QuotationsProvider>,
+  );
+}
 
 function frankfurterResponse(base: string, rate: string, date = "2026-06-12"): Response {
   return new Response(`{"date":"${date}","base":"${base}","quote":"VND","rate":${rate}}`, {
@@ -22,16 +31,15 @@ describe("CalculatorPage", () => {
   });
 
   it("renders the Rainy75 sample result in Vietnamese", () => {
-    render(<CalculatorPage />);
+    renderPage();
 
-    expect(screen.getByRole("heading", { name: "Import Price Calculator" })).toBeInTheDocument();
     expect(screen.getAllByText(/2\.351\.000\s₫/u).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/705\.405\s₫/u).length).toBeGreaterThan(0);
   });
 
   it("updates values from user input", async () => {
     const user = userEvent.setup();
-    render(<CalculatorPage />);
+    renderPage();
 
     await user.clear(screen.getByLabelText("Giá hàng nước ngoài"));
     await user.type(screen.getByLabelText("Giá hàng nước ngoài"), "100");
@@ -42,7 +50,7 @@ describe("CalculatorPage", () => {
   it("loads the Frankfurter reference rate automatically and applies it to the calculator", async () => {
     vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(frankfurterResponse("CNY", "3815.42"))));
     const user = userEvent.setup();
-    render(<CalculatorPage />);
+    renderPage();
 
     await user.click(screen.getByRole("button", { name: /Tự động/u }));
 
@@ -57,7 +65,7 @@ describe("CalculatorPage", () => {
   it("keeps a manually overridden applied rate and restores the reference rate on demand", async () => {
     vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(frankfurterResponse("CNY", "3815.42"))));
     const user = userEvent.setup();
-    render(<CalculatorPage />);
+    renderPage();
 
     await user.click(screen.getByRole("button", { name: /Tự động/u }));
     await screen.findByText(/Nguồn: Frankfurter/u);
@@ -88,7 +96,7 @@ describe("CalculatorPage", () => {
       ),
     );
     const user = userEvent.setup();
-    render(<CalculatorPage />);
+    renderPage();
 
     await user.click(screen.getByRole("button", { name: /Tự động/u }));
 
@@ -102,7 +110,7 @@ describe("CalculatorPage", () => {
   it("shows a friendly error and lets the user fall back to manual mode after a failure", async () => {
     vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(new Response("{}", { status: 500 }))));
     const user = userEvent.setup();
-    render(<CalculatorPage />);
+    renderPage();
 
     await user.click(screen.getByRole("button", { name: /Tự động/u }));
 
@@ -119,7 +127,7 @@ describe("CalculatorPage", () => {
   it("keeps the exchange-rate section free of horizontal overflow markup on mobile", async () => {
     vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(frankfurterResponse("CNY", "3815.42"))));
     const user = userEvent.setup();
-    render(<CalculatorPage />);
+    renderPage();
 
     await user.click(screen.getByRole("button", { name: /Tự động/u }));
     await screen.findByText(/Nguồn: Frankfurter/u);

@@ -1,0 +1,48 @@
+{
+  "pkg": "import-price-calculator",
+  "globalName": "ImportPriceCalculator",
+  "shape": "package",
+  "projectId": "150f7924-051c-427b-8b06-699c38af986f",
+  "tsconfig": "tsconfig.json",
+  "buildCmd": "bunx vite build && { echo \"@import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');\"; cat dist/assets/*.css; } > dist/ds-styles.css && bunx tsc -p .design-sync/tsconfig.dts.json && node .design-sync/rewrite-dts-aliases.mjs",
+  "cssEntry": "dist/ds-styles.css",
+  "readmeHeader": ".design-sync/conventions.md",
+  "provider": { "component": "QuotationsProvider" },
+  "overrides": {
+    "ExchangeRateSection": { "cardMode": "column" },
+    "SummaryDashboard": { "cardMode": "column" },
+    "QuotationTable": { "cardMode": "single", "primaryStory": "WithRows" },
+    "ConfirmDialog": { "cardMode": "single", "viewport": "640x420", "primaryStory": "Danger" },
+    "EditQuotationDialog": { "cardMode": "single", "viewport": "800x780" }
+  },
+  "dtsPropsFor": {
+    "ExchangeRateModeSelector": "  mode: \"automatic\" | \"manual\";\n  onChange: (mode: \"automatic\" | \"manual\") => void;",
+    "ExchangeRateStatus": "  status: \"idle\" | \"loading\" | \"success\" | \"error\";\n  cached: boolean;\n  rateDate: string | null;\n  fetchedAt: string | null;\n  errorMessage: string | null;",
+    "ExchangeRateSection": "  mode: \"automatic\" | \"manual\";\n  currency: \"CNY\" | \"USD\" | \"JPY\" | \"KRW\" | \"THB\" | \"EUR\";\n  onModeChange: (mode: \"automatic\" | \"manual\") => void;\n  status: \"idle\" | \"loading\" | \"success\" | \"error\";\n  marketRate: string;\n  rateDate: string | null;\n  fetchedAt: string | null;\n  cached: boolean;\n  errorMessage: string | null;\n  /** Expired cached rate available as a fallback, or null. */\n  staleRate: { rate: string; rateDate: string } | null;\n  onRefresh: () => void;\n  appliedRate: string;\n  appliedRateError?: string;\n  manuallyOverridden: boolean;\n  onAppliedRateChange: (value: string) => void;\n  onUseMarketRate: () => void;\n  onUseStaleRate: () => void;",
+    "MoneyInput": "  id: string;\n  label: string;\n  /** Controlled, pre-formatted display value (digits grouped with '.'). */\n  value: string;\n  /** Fires with the next formatted string on each edit. */\n  onChange: (value: string) => void;\n  error?: string;\n  helper?: string;\n  /** Trailing unit chip, e.g. \"VND\". */\n  suffix?: React.ReactNode;\n  /** Show the inline clear (×) button when non-empty. Default true. */\n  clearable?: boolean;\n  /** Allow a decimal part; otherwise integer-only grouping. Default false. */\n  allowDecimal?: boolean;\n  placeholder?: string;\n  disabled?: boolean;\n  /** Other native <input> attributes (name, autoFocus, aria-*, …) pass through. */",
+    "DecimalInput": "  id: string;\n  label: string;\n  /** Controlled, pre-formatted display value. */\n  value: string;\n  onChange: (value: string) => void;\n  error?: string;\n  helper?: string;\n  suffix?: React.ReactNode;\n  clearable?: boolean;\n  /** Parsing/formatting kind. Default \"weight\". */\n  kind?: \"exchangeRate\" | \"weight\";\n  placeholder?: string;\n  disabled?: boolean;\n  /** Other native <input> attributes pass through. */",
+    "PercentageInput": "  id: string;\n  label: string;\n  /** Controlled, pre-formatted display value. */\n  value: string;\n  onChange: (value: string) => void;\n  error?: string;\n  helper?: string;\n  suffix?: React.ReactNode;\n  clearable?: boolean;\n  placeholder?: string;\n  disabled?: boolean;\n  /** Other native <input> attributes pass through. */",
+    "Field": "  id: string;\n  label: string;\n  /** Controlled, pre-formatted display value. */\n  value: string;\n  onChange: (value: string) => void;\n  error?: string;\n  helper?: string;\n  suffix?: React.ReactNode;\n  clearable?: boolean;\n  placeholder?: string;\n  disabled?: boolean;\n  /** Other native <input> attributes pass through. */",
+    "SaveQuotationPanel": "  /** Calculator output to persist; null disables the Save button. Decimal-typed money fields are passed as decimal.js instances. */\n  context: {\n    productName: string;\n    currency: \"CNY\" | \"USD\" | \"JPY\" | \"KRW\" | \"THB\" | \"EUR\";\n    productPrice: unknown;\n    exchangeRate: unknown;\n    weightKg: unknown;\n    shippingPerKg: unknown;\n    domesticShipping: unknown;\n    serviceFee: unknown;\n    customsFee: unknown;\n    packagingFee: unknown;\n    otherFee: unknown;\n    pricing: unknown;\n  } | null;\n  disabled?: boolean;",
+    "ConfirmDialog": "  open: boolean;\n  title: string;\n  message: React.ReactNode;\n  confirmLabel?: string;\n  cancelLabel?: string;\n  tone?: \"danger\" | \"primary\";\n  onConfirm: () => void;\n  onCancel: () => void;",
+    "EditQuotationDialog": "  /** The saved quotation row being edited (all money fields are decimal strings). */\n  item: {\n    id: string;\n    productName: string;\n    sku: string;\n    supplier: string;\n    notes: string;\n    currency: \"CNY\" | \"USD\" | \"JPY\" | \"KRW\" | \"THB\" | \"EUR\";\n    createdAt: string;\n    updatedAt: string;\n    [field: string]: string;\n  };\n  onClose: () => void;\n  /** Patch of changed QuotationDraft fields (all values are decimal/plain strings). */\n  onSave: (patch: Record<string, string>) => void;",
+    "QuotationTable": "  /** Saved quotation rows (money fields are decimal strings). */\n  items: Array<{\n    id: string;\n    productName: string;\n    sku: string;\n    supplier: string;\n    notes: string;\n    currency: \"CNY\" | \"USD\" | \"JPY\" | \"KRW\" | \"THB\" | \"EUR\";\n    createdAt: string;\n    updatedAt: string;\n    [field: string]: string;\n  }>;\n  page: number;\n  pageSize: number;\n  sortKey: \"createdAt\" | \"productName\" | \"sku\" | \"supplier\" | \"totalLandedCost\" | \"suggestedSellingPrice\" | \"actualSellingPrice\" | \"profit\" | \"profitMargin\";\n  sortDirection: \"asc\" | \"desc\";\n  selectedIds: Set<string>;\n  onSelectionChange: (ids: Set<string>) => void;\n  onSortChange: (key: string) => void;\n  onEdit: (item: { id: string; productName: string; [field: string]: string }) => void;\n  onDelete: (item: { id: string; productName: string; [field: string]: string }) => void;\n  onDuplicate: (item: { id: string; productName: string; [field: string]: string }) => void;\n  onPageChange: (page: number) => void;",
+    "SummaryDashboard": "  /** Saved quotation rows; the dashboard aggregates cost, revenue, profit and margin. */\n  items: Array<{\n    id: string;\n    productName: string;\n    currency: \"CNY\" | \"USD\" | \"JPY\" | \"KRW\" | \"THB\" | \"EUR\";\n    totalLandedCost: string;\n    actualSellingPrice: string;\n    profit: string;\n    profitMargin: string;\n    [field: string]: string;\n  }>;"
+  },
+  "componentSrcMap": {
+    "FormField": "src/components/Field.tsx",
+    "MoneyInput": "src/components/Field.tsx",
+    "DecimalInput": "src/components/Field.tsx",
+    "PercentageInput": "src/components/Field.tsx",
+    "Field": "src/components/Field.tsx",
+    "AppliedRateInput": "src/components/AppliedRateInput.tsx",
+    "ExchangeRateModeSelector": "src/components/ExchangeRateModeSelector.tsx",
+    "ExchangeRateStatus": "src/components/ExchangeRateStatus.tsx",
+    "ExchangeRateSection": "src/components/ExchangeRateSection.tsx",
+    "SaveQuotationPanel": "src/components/SaveQuotationPanel.tsx",
+    "ConfirmDialog": "src/components/quotation/ConfirmDialog.tsx",
+    "EditQuotationDialog": "src/components/quotation/EditQuotationDialog.tsx",
+    "QuotationTable": "src/components/quotation/QuotationTable.tsx",
+    "SummaryDashboard": "src/components/quotation/SummaryDashboard.tsx"
+  }
+}
